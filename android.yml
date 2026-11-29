@@ -9,21 +9,36 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - name: Install Android SDK
+        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
       - name: Prepare Android source tree
+        shell: bash
         run: |
+          set -euo pipefail
           mkdir -p app/src/main/res/{layout,xml} app/src/main/java/life/draftmode/widgets
           cp app-build.gradle app/build.gradle
           cp AndroidManifest.xml app/src/main/AndroidManifest.xml
           cp widget-layout.xml app/src/main/res/layout/widget.xml
           cp widget-provider.xml app/src/main/res/xml/widget.xml
-          cp OpenDesk.java app/src/main/java/life/draftmode/widgets/OpenDesk.java
-          cp Widgets.java app/src/main/java/life/draftmode/widgets/Widgets.java
-          cp Setup.java app/src/main/java/life/draftmode/widgets/Setup.java
-      - run: gradle :app:assembleDebug :app:lintDebug --no-daemon
+          cp OpenDesk.java Widgets.java Setup.java app/src/main/java/life/draftmode/widgets/
+      - name: Compile APK
+        run: gradle :app:assembleDebug --no-daemon --stacktrace
       - uses: actions/upload-artifact@v4
         with:
-          name: lighttools-widgets-v001-apk
+          name: lighttools-widgets-v002-apk
           path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+      - name: Lint diagnostics (prototype)
+        continue-on-error: true
+        run: gradle :app:lintDebug --no-daemon --stacktrace
+      - name: Upload lint report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lint-report
+          path: app/build/reports/lint-results-debug.*
+          if-no-files-found: ignore

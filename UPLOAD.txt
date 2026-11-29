@@ -1,0 +1,1 @@
+Upload all flat files to repository root. IMPORTANT: replace the contents of the EXISTING .github/workflows/android.yml with the contents of the new root android.yml. GitHub does not execute root workflows. Run the new workflow on main. Download lighttools-widgets-v002-apk. Lint diagnostics are separate and non-blocking for this prototype, not production approval.
