@@ -1,4 +1,4 @@
 plugins { id 'com.android.application' }
 android { namespace 'life.draftmode.widgets'; compileSdk 35
- defaultConfig { applicationId 'life.draftmode.widgets'; minSdk 26; targetSdk 35; versionCode 6; versionName '1.0.6' }
+ defaultConfig { applicationId 'life.draftmode.widgets'; minSdk 26; targetSdk 35; versionCode 7; versionName '1.0.7' }
 }
