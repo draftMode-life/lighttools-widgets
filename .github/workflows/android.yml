@@ -30,13 +30,14 @@ jobs:
           cp app-build.gradle app/build.gradle
           cp AndroidManifest.xml app/src/main/AndroidManifest.xml
           cp widget-layout.xml app/src/main/res/layout/widget.xml
+          cp widget-summary.xml app/src/main/res/layout/widget_summary.xml
           cp widget-provider.xml app/src/main/res/xml/widget.xml
           cp OpenDesk.java Widgets.java Setup.java app/src/main/java/life/draftmode/widgets/
       - name: Compile APK
         run: gradle :app:assembleDebug --no-daemon --stacktrace
       - uses: actions/upload-artifact@v5
         with:
-          name: lighttools-widgets-v007-apk
+          name: lighttools-widgets-v008-apk
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
       - name: Lint diagnostics (prototype)
