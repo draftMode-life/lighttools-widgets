@@ -13,7 +13,7 @@ public class Widgets extends AppWidgetProvider {
  static String summary(Context c,int id,JSONObject data,boolean reveal)throws JSONException{
  JSONArray sections=data.optJSONArray("sections");if(sections==null)return "Summary unavailable · open Desk";
  int height=widgetHeight(c,id), rows=Math.max(2,Math.min(30,(height-90)/23));StringBuilder b=new StringBuilder();
- if(!reveal){return "Private summary hidden · More";}
+ if(!reveal){return "Private summary hidden · Open Desk";}
  int count=sections.length();int remaining=rows;
  for(int n=0;n<count;n++){JSONObject sec=sections.getJSONObject(n);JSONArray items=sec.getJSONArray("items");String title=clean(sec.getString("title"),30);int total=sec.optInt("total",items.length());if(remaining<=0)break;if(b.length()>0)b.append('\n');b.append(title.toUpperCase(java.util.Locale.ROOT)).append(" · ").append(total);remaining--;
  int quota=Math.max(0,(remaining-Math.max(0,count-n-1))/Math.max(1,count-n));if(height<230)quota=0;
@@ -22,7 +22,7 @@ public class Widgets extends AppWidgetProvider {
  return b.length()==0?"Open family Desk":b.toString();
  }
  static void renderSummary(Context c,int id,JSONObject data,boolean reveal)throws JSONException{
- int h=widgetHeight(c,id);if(!reveal||h<300){render(c,id,summary(c,id,data,reveal),"Updated · More");return;}
+ int h=widgetHeight(c,id);if(!reveal||h<300){render(c,id,summary(c,id,data,reveal),"Updated");return;}
  RemoteViews r=new RemoteViews(c.getPackageName(),R.layout.widget_summary);
  String date=data.optString("date","");try{date=java.time.LocalDate.parse(date).format(java.time.format.DateTimeFormatter.ofPattern("EEEE, d MMM",java.util.Locale.getDefault()));}catch(Exception ignored){}
  r.setTextViewText(R.id.summary_date,date);r.setTextViewText(R.id.summary_status,"Updated "+java.time.LocalTime.now().format(java.time.format.DateTimeFormatter.ofPattern("HH:mm")));
@@ -35,7 +35,7 @@ public class Widgets extends AppWidgetProvider {
  for(int j=0;j<take;j++){JSONObject item=items.getJSONObject(j);String time=clean(item.optString("time",""),18), label=clean(item.optString("label",""),85);if(n==1){label=label.replaceFirst("^Task · ","");time="Today".equals(time)?"":"Overdue";}if(j>0)b.append('\n');b.append(time.isEmpty()?"":time+"  ").append(label);}
  if(take==0)b.append(n==0?"No appointments today":n==1?"No tasks due":n==4?"List clear":"Nothing recorded");
  r.setTextViewText(heading[n],titles[n].toUpperCase(java.util.Locale.ROOT)+(n==0||n==1||n==4?" · "+total:""));
- r.setTextViewText(body[n],b.toString());r.setTextViewText(more[n],total>take?"+"+(total-take)+" More":"More");r.setOnClickPendingIntent(more[n],open);r.setOnClickPendingIntent(body[n],open);
+ r.setTextViewText(body[n],b.toString());r.setTextViewText(more[n],total>take?"+"+(total-take)+" More":"");r.setViewVisibility(more[n],total>take?android.view.View.VISIBLE:android.view.View.GONE);if(n==3){int[] fr={R.id.fin_row0,R.id.fin_row1,R.id.fin_row2,R.id.fin_row3,R.id.fin_row4},fl={R.id.fin_label0,R.id.fin_label1,R.id.fin_label2,R.id.fin_label3,R.id.fin_label4},fv={R.id.fin_value0,R.id.fin_value1,R.id.fin_value2,R.id.fin_value3,R.id.fin_value4};r.setViewVisibility(body[n],take==0?android.view.View.VISIBLE:android.view.View.GONE);for(int j=0;j<fr.length;j++){r.setViewVisibility(fr[j],j<take?android.view.View.VISIBLE:android.view.View.GONE);if(j>=take)continue;String line=clean(items.getJSONObject(j).optString("label",""),160);int split=line.lastIndexOf(" · ");String left=split<0?line:line.substring(0,split),right=split<0?"":line.substring(split+3);r.setTextViewText(fl[j],left);r.setTextViewText(fv[j],right);r.setOnClickPendingIntent(fr[j],open);}}r.setOnClickPendingIntent(more[n],open);r.setOnClickPendingIntent(body[n],open);
  }
  AppWidgetManager.getInstance(c).updateAppWidget(id,r);
  }

@@ -37,7 +37,7 @@ jobs:
         run: gradle :app:assembleDebug --no-daemon --stacktrace
       - uses: actions/upload-artifact@v5
         with:
-          name: lighttools-widgets-v008-apk
+          name: lighttools-widgets-v009-apk
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
       - name: Lint diagnostics (prototype)
