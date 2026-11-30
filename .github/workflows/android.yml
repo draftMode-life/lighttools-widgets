@@ -34,11 +34,31 @@ jobs:
           cp widget-provider.xml app/src/main/res/xml/widget.xml
           cp OpenDesk.java Widgets.java Setup.java app/src/main/java/life/draftmode/widgets/
       - name: Compile APK
-        run: gradle :app:assembleDebug --no-daemon --stacktrace
+        run: gradle :app:assembleRelease --no-daemon --stacktrace
+      - name: Sign and verify permanent APK
+        shell: bash
+        env:
+          KEYSTORE_B64: ${{ secrets.LTW_KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.LTW_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$KEYSTORE_B64" || -z "$KEYSTORE_PASSWORD" ]]; then
+            echo "::error::Permanent signing secrets are missing. See SIGNING.md."
+            exit 1
+          fi
+          umask 077
+          KS="$(mktemp)"
+          trap 'rm -f "$KS"' EXIT
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$KS"
+          BT="$ANDROID_HOME/build-tools/35.0.0"
+          mkdir -p dist
+          "$BT/zipalign" -P 16 -f 4 app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/aligned.apk"
+          "$BT/apksigner" sign --ks "$KS" --ks-key-alias lighttools --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEYSTORE_PASSWORD --out dist/lighttools-widgets-v010.apk "$RUNNER_TEMP/aligned.apk"
+          "$BT/apksigner" verify --verbose --print-certs dist/lighttools-widgets-v010.apk
       - uses: actions/upload-artifact@v5
         with:
-          name: lighttools-widgets-v009-apk
-          path: app/build/outputs/apk/debug/*.apk
+          name: lighttools-widgets-v010-apk
+          path: dist/lighttools-widgets-v010.apk
           if-no-files-found: error
       - name: Lint diagnostics (prototype)
         continue-on-error: true
