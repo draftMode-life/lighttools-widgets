@@ -32,6 +32,7 @@ jobs:
           cp widget-layout.xml app/src/main/res/layout/widget.xml
           cp widget-summary.xml app/src/main/res/layout/widget_summary.xml
           cp widget-school.xml app/src/main/res/layout/widget_school.xml
+          cp widget-universal.xml app/src/main/res/layout/widget_universal.xml
           cp school-section.xml app/src/main/res/layout/school_section.xml
           cp school-row.xml app/src/main/res/layout/school_row.xml
           cp widget-provider.xml app/src/main/res/xml/widget.xml
@@ -56,12 +57,12 @@ jobs:
           BT="$ANDROID_HOME/build-tools/35.0.0"
           mkdir -p dist
           "$BT/zipalign" -P 16 -f 4 app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/aligned.apk"
-          "$BT/apksigner" sign --ks "$KS" --ks-key-alias lighttools --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEYSTORE_PASSWORD --out dist/lighttools-widgets-v012.apk "$RUNNER_TEMP/aligned.apk"
-          "$BT/apksigner" verify --verbose --print-certs dist/lighttools-widgets-v012.apk
+          "$BT/apksigner" sign --ks "$KS" --ks-key-alias lighttools --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEYSTORE_PASSWORD --out dist/lighttools-widgets-v013.apk "$RUNNER_TEMP/aligned.apk"
+          "$BT/apksigner" verify --verbose --print-certs dist/lighttools-widgets-v013.apk
       - uses: actions/upload-artifact@v5
         with:
-          name: lighttools-widgets-v012-apk
-          path: dist/lighttools-widgets-v012.apk
+          name: lighttools-widgets-v013-apk
+          path: dist/lighttools-widgets-v013.apk
           if-no-files-found: error
       - name: Lint diagnostics (prototype)
         continue-on-error: true
